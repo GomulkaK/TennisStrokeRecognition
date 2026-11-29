@@ -42,13 +42,20 @@ The expected directory structure is:
 
 ```text
 repository/
-├── VIDEO_RGB/
+├── VIDEO_RGB/                    # THETIS RGB videos
 │   ├── backhand/
 │   ├── backhand2hands/
 │   └── ...
 ├── labels/
-├── splits/
-└── torchvision_video.py
+│   └── class_labels.csv
+├── splits/                       # train/val/test CSV files
+│   ├── subject_independent/
+│   └── subject_dependent/
+├── extract_cnn_features.py
+├── train_cnn_lstm.py
+├── train_torchvision_video.py
+├── README.md
+└── LICENSE
 ```
 
 If the videos are stored in a different location, specify the appropriate directory using the `--data-dir` argument when running the training or evaluation script.
@@ -67,6 +74,7 @@ The experiments were implemented in Python using PyTorch and related computer vi
 - scikit-learn
 - Matplotlib
 - tqdm
+- timm
 
 The exact PyTorch and Torchvision versions should be selected according to the installed Python version and hardware configuration. For GPU acceleration, install a PyTorch build compatible with the available CUDA version. Refer to the [official PyTorch installation guide](https://pytorch.org/get-started/locally/) for the appropriate installation command.
 
@@ -175,12 +183,18 @@ The repository contains code for the evaluated architectures and the main stages
 
 ### 1. CNN–LSTM Models
 
-The InceptionV3–LSTM and Xception–LSTM architectures use a two-stage processing procedure:
+InceptionV3–LSTM and Xception–LSTM share two scripts: `extract_cnn_features.py` extracts and caches frame features, while `train_cnn_lstm.py` trains and evaluates the LSTM classifier. Select the backbone with `--backbone inception_v3` or `--backbone xception`.
 
-1. **Feature extraction:** Individual RGB frames are processed using an ImageNet-pretrained CNN backbone. The resulting frame-level feature vectors are arranged into fixed-length temporal sequences and saved for subsequent training.
-2. **LSTM training:** The previously extracted feature sequences are used to train the recurrent classification networks.
+Example – feature extraction and training on the subject-independent single split:
 
-This separation allows feature extraction to be performed independently of recurrent model training.
+```bash
+python extract_cnn_features.py --backbone inception_v3 --protocol subject_independent --split-mode single_split
+python train_cnn_lstm.py --backbone inception_v3 --protocol subject_independent --split-mode single_split
+```
+
+For Xception, use `--backbone xception`. For five-fold cross-validation, set `--split-mode five_fold --fold fold_1` (and run each fold); for the subject-dependent split, use `--protocol subject_dependent --split-mode single_split`.
+
+The scripts use up to the first 100 video frames and pad shorter sequences. Features are cached under `features/<backbone>/`, and training results are saved under `outputs/<backbone>_lstm/<protocol>/<split-mode>/`. These directories are created automatically. Optional path arguments are `--video-root`, `--splits-root`, and `--features-root`; the training script also accepts `--outputs-root`.
 
 ### 2. Spatiotemporal Video Models
 
