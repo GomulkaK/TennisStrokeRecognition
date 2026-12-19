@@ -1,6 +1,6 @@
 # Comparative Analysis of Deep Learning Models for Subject-Independent Tennis Stroke Recognition
 
-This repository contains the source code, data split configurations, class labels, and selected model checkpoints accompanying the paper **"Comparative Analysis of Deep Learning Models for Subject-Independent Tennis Stroke Recognition from RGB Videos"**.
+This repository contains the source code, data split configurations, and class labels accompanying the paper **"Comparative Analysis of Deep Learning Models for Subject-Independent Tennis Stroke Recognition from RGB Videos"**.
 
 The study investigates the performance of different deep learning architectures for recognizing twelve tennis stroke categories from RGB videos of the THETIS dataset. Particular emphasis is placed on subject-independent evaluation, in which players appearing in the test set are not present in the training set.
 
@@ -27,7 +27,7 @@ The following twelve classes were considered:
 | 3 | BHV | Backhand volley |
 | 4 | SF | Service flat |
 | 5 | FF | Forehand flat |
-| 6 | FOS | Forehand open stands |
+| 6 | FOS | Forehand open stands  |
 | 7 | FS | Forehand slice |
 | 8 | FV | Forehand volley |
 | 9 | SK | Service kick |
@@ -53,12 +53,12 @@ repository/
 │   └── subject_dependent/
 ├── extract_cnn_features.py
 ├── train_cnn_lstm.py
-├── train_torchvision_video.py
+├── torchvision_video.py
 ├── README.md
 └── LICENSE
 ```
 
-If the videos are stored in a different location, specify the appropriate directory using the `--data-dir` argument when running the training or evaluation script.
+If the videos are stored in a different location, specify it using the `--data-dir` argument when running `torchvision_video.py`, or the `--video-root` argument when running the CNN–LSTM scripts.
 
 ## Installation and Requirements
 
@@ -101,7 +101,7 @@ source tennis_env/bin/activate
 Install PyTorch and Torchvision using the command recommended by the official PyTorch installation guide. Then install the remaining common dependencies:
 
 ```bash
-pip install numpy pandas pillow opencv-python scikit-learn matplotlib tqdm
+pip install numpy pandas pillow opencv-python scikit-learn matplotlib tqdm timm
 ```
 
 ### Additional dependencies for TimeSformer
@@ -179,7 +179,7 @@ The paths stored in the split files should be adjusted to match the local locati
 
 ## Source Code
 
-The repository contains code for the evaluated architectures and the main stages of the experimental workflow.
+The repository contains training and evaluation scripts for the CNN–LSTM models and the five torchvision-based video architectures. The TimeSformer and TimeSformer-HR models were trained using the official external TimeSformer implementation, as described below.
 
 ### 1. CNN–LSTM Models
 
@@ -217,19 +217,19 @@ The script supports both training and evaluation using the provided data splits.
 **Example – training MViT-v2-S using the subject-independent single split:**
 
 ```bash
-python train_torchvision_video.py --mode train --model mvit_v2_s --protocol subject_independent --split-mode single_split
+python torchvision_video.py --mode train --model mvit_v2_s --protocol subject_independent --split-mode single_split
 ```
 
 **Example – training Swin3D-Tiny using the third fold of subject-independent five-fold cross-validation:**
 
 ```bash
-python train_torchvision_video.py --mode train --model swin3d_t --protocol subject_independent --split-mode five_fold --fold 3
+python torchvision_video.py --mode train --model swin3d_t --protocol subject_independent --split-mode five_fold --fold 3
 ```
 
 **Example – evaluating a previously trained MViT-v2-S checkpoint:**
 
 ```bash
-python train_torchvision_video.py --mode test --model mvit_v2_s --protocol subject_independent --split-mode single_split --checkpoint "outputs/mvit_v2_s/subject_independent/single_split/mvitv2s_best.pth"
+python torchvision_video.py --mode test --model mvit_v2_s --protocol subject_independent --split-mode single_split --checkpoint "outputs/mvit_v2_s/subject_independent/single_split/mvitv2s_best.pth"
 ```
 
 In evaluation mode, the script loads the specified checkpoint and evaluates it on the corresponding test split without additional training. Training and evaluation results, including checkpoints, training history, classification reports, and confusion matrices, are saved in the `outputs/` directory.
@@ -240,15 +240,15 @@ The default video directory is `VIDEO_RGB/` in the repository root. An alternati
 
 The TimeSformer and TimeSformer-HR models were trained using the [official TimeSformer implementation](https://github.com/facebookresearch/TimeSformer).
 
-The repository includes the corresponding training configurations and supporting modifications used in the experiments.
+Both models use the original implementation, with their respective configurations adapted to the evaluated architectures and experimental settings.
+
+To install the implementation and its dependencies, follow the instructions provided in the original repository.
 
 ## Pretrained Checkpoints
 
-The models were initialized using publicly available pretrained weights, where applicable.
+The experiments used publicly available pretrained weights for model initialization, where applicable. For the TimeSformer and TimeSformer-HR models, the original Kinetics-400 pretrained checkpoints are available in the [official TimeSformer repository](https://github.com/facebookresearch/TimeSformer).
 
-The repository may include selected fine-tuned checkpoints to provide an example of the trained models. Checkpoints for all evaluated architectures are not necessarily distributed.
-
-For the TimeSformer models, the original Kinetics-400 pretrained checkpoints can be obtained from the [official TimeSformer repository](https://github.com/facebookresearch/TimeSformer).
+Fine-tuned checkpoints generated during the experiments are not included for all evaluated architectures. For architectures supported by the training scripts included in this repository, users can generate their own checkpoints using the provided data splits and configurations.
 
 ## Experimental Evaluation
 
